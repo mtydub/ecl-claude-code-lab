@@ -43,7 +43,7 @@ EXPORT Layouts := MODULE
     STRING25    last_name;
     UNSIGNED4   dob;           // YYYYMMDD, 0 when unparseable
     UNSIGNED2   age;
-    STRING60    email;
+    STRING254   email;         // RFC 5321 max, so long addresses never collide
     STRING50    street;
     STRING30    city;
     STRING2     state;
@@ -103,7 +103,8 @@ EXPORT Layouts := MODULE
 
   // One row per (email, transaction): the payload of key::txns_by_email.
   EXPORT TransactionByEmail := RECORD
-    STRING60    email;
+    STRING254   email;
+    UNSIGNED4   date_desc;     // 99999999 - txn_date: key order is newest first
     Transaction;
   END;
 

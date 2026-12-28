@@ -67,10 +67,10 @@ EXPORT Files := MODULE
   );
 
   // Every valid transaction of every valid customer row, before the dedup,
-  // keyed by the customer's (lower-cased) email.
+  // keyed by the customer's (lower-cased) email, newest transaction first.
   EXPORT IDX_TxnsByEmail := INDEX(
     DS_TxnsByEmail,
-    {email, txn_id},
+    {email, date_desc, txn_id},
     {DS_TxnsByEmail},
     TxnsByEmailIdxName,
     OPT

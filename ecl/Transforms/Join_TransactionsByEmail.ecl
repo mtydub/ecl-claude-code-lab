@@ -32,8 +32,9 @@ EXPORT Join_TransactionsByEmail(DATASET(Layouts.Customer)    inCustomers,
     idEmails,
     LEFT.customer_id = RIGHT.customer_id,
     TRANSFORM(Layouts.TransactionByEmail,
-      SELF.email := RIGHT.email,
-      SELF       := LEFT
+      SELF.email     := RIGHT.email,
+      SELF.date_desc := 99999999 - LEFT.txn_date,
+      SELF           := LEFT
     ),
     INNER,
     MANY LOOKUP  // plain LOOKUP keeps one RIGHT per key; an id may have two emails
