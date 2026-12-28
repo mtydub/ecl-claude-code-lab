@@ -20,9 +20,11 @@ EXPORT Files := MODULE
   EXPORT STRING SignalsName       := Constants.FileScope + 'base::fraud_signals';
   EXPORT STRING ProfileName       := Constants.FileScope + 'base::customer_profile';
   EXPORT STRING RejectsName       := Constants.FileScope + 'qa::customer_rejects';
+  EXPORT STRING TxnsByEmailName   := Constants.FileScope + 'base::txns_by_email';
 
   EXPORT STRING ProfileIdxName    := Constants.FileScope + 'key::profile_by_id';
   EXPORT STRING NameIdxName       := Constants.FileScope + 'key::profile_by_name';
+  EXPORT STRING TxnsByEmailIdxName := Constants.FileScope + 'key::txns_by_email';
 
   // --- Datasets --------------------------------------------------------
 
@@ -44,6 +46,8 @@ EXPORT Files := MODULE
   EXPORT DS_Signals   := DATASET(SignalsName,   Layouts.FraudSignal,   THOR, OPT);
   EXPORT DS_Profile   := DATASET(ProfileName,   Layouts.CustomerProfile, THOR, OPT);
 
+  EXPORT DS_TxnsByEmail := DATASET(TxnsByEmailName, Layouts.TransactionByEmail, THOR, OPT);
+
   // --- Indexes (payload keys, so Roxie never touches the base file) ----
 
   EXPORT IDX_ProfileById := INDEX(
@@ -59,6 +63,16 @@ EXPORT Files := MODULE
     {last_name, first_name, customer_id},
     {DS_Profile},
     NameIdxName,
+    OPT
+  );
+
+  // Every valid transaction of every valid customer row, before the dedup,
+  // keyed by the customer's (lower-cased) email, newest transaction first.
+  EXPORT IDX_TxnsByEmail := INDEX(
+    DS_TxnsByEmail,
+    {email, date_desc, txn_id},
+    {DS_TxnsByEmail},
+    TxnsByEmailIdxName,
     OPT
   );
 

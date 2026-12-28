@@ -15,5 +15,6 @@ SEQUENTIAL(
   Tests.Test_CleanCustomers.Run,
   Tests.Test_Rollup_CustomerSpend.Run,
   Tests.Test_FraudScore.Run,
+  Tests.Test_TransactionsByEmail.Run,
   OUTPUT('All test modules passed')
 );
