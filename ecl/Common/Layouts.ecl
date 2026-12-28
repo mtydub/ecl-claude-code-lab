@@ -101,4 +101,10 @@ EXPORT Layouts := MODULE
     DATASET(Transaction) recent_txns;
   END;
 
+  // One row per (email, transaction): the payload of key::txns_by_email.
+  EXPORT TransactionByEmail := RECORD
+    STRING60    email;
+    Transaction;
+  END;
+
 END;

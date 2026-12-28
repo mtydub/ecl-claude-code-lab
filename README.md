@@ -43,6 +43,21 @@ key::profile_by_id    key::profile_by_name
 Roxie.GetCustomerProfile  Roxie.SearchByName
 ```
 
+A second branch indexes transactions by email. It reads the valid customers
+*before* the dedup, so every customer id behind one email is covered:
+
+```
+Ingest.CleanCustomers (is_valid) + valid transactions
+                  │
+     Transforms.Join_TransactionsByEmail
+                  │
+          base::txns_by_email
+                  │
+          key::txns_by_email
+                  │
+     Roxie.GetTransactionsByEmail
+```
+
 `ecl/BWR/BWR_BuildCustomerBase.ecl` is that whole diagram as one workunit.
 
 ## Start here

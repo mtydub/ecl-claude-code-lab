@@ -37,6 +37,9 @@ orphans := Transforms.Orphan_Transactions(goodTxns, goodCust);
 
 profiles := Transforms.Join_CustomerTransactions(goodCust, goodTxns, spend, signals);
 
+// Before the dedup on purpose: one email can own several customer ids.
+txnsByEmail := Transforms.Join_TransactionsByEmail(cleanCust(is_valid), goodTxns);
+
 // --- 5. write ---------------------------------------------------------
 
 writeCust     := OUTPUT(goodCust,   , Files.CustomersName, OVERWRITE, COMPRESSED);
@@ -45,9 +48,11 @@ writeSpend    := OUTPUT(spend,      , Files.SpendName,     OVERWRITE, COMPRESSED
 writeSignals  := OUTPUT(signals,    , Files.SignalsName,   OVERWRITE, COMPRESSED);
 writeProfiles := OUTPUT(profiles,   , Files.ProfileName,   OVERWRITE, COMPRESSED);
 writeRejects  := OUTPUT(rejectCust, , Files.RejectsName,   OVERWRITE, COMPRESSED);
+writeByEmail  := OUTPUT(txnsByEmail, , Files.TxnsByEmailName, OVERWRITE, COMPRESSED);
 
-buildIdxById   := BUILDINDEX(Files.IDX_ProfileById,   OVERWRITE);
-buildIdxByName := BUILDINDEX(Files.IDX_ProfileByName, OVERWRITE);
+buildIdxById    := BUILDINDEX(Files.IDX_ProfileById,   OVERWRITE);
+buildIdxByName  := BUILDINDEX(Files.IDX_ProfileByName, OVERWRITE);
+buildIdxByEmail := BUILDINDEX(Files.IDX_TxnsByEmail,   OVERWRITE);
 
 // --- 6. QA summary ----------------------------------------------------
 
@@ -64,13 +69,14 @@ qa := PARALLEL(
   OUTPUT(COUNT(goodCust),              NAMED('DedupedCustomerRows')),
   OUTPUT(COUNT(Files.DS_TxnsRaw),      NAMED('RawTxnRows')),
   OUTPUT(COUNT(goodTxns),              NAMED('ValidTxnRows')),
+  OUTPUT(COUNT(txnsByEmail),           NAMED('TxnsByEmailRows')),
   OUTPUT(SORT(rejectSummary, -row_count),   NAMED('RejectReasons')),
   OUTPUT(CHOOSEN(orphans, 100),        NAMED('OrphanTransactions'))
 );
 
 SEQUENTIAL(
-  PARALLEL(writeCust, writeTxns, writeSpend, writeSignals, writeRejects),
+  PARALLEL(writeCust, writeTxns, writeSpend, writeSignals, writeRejects, writeByEmail),
   writeProfiles,
-  PARALLEL(buildIdxById, buildIdxByName),
+  PARALLEL(buildIdxById, buildIdxByName, buildIdxByEmail),
   qa
 );
