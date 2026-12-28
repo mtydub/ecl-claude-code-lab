@@ -57,10 +57,11 @@ EXPORT Test_CleanCustomers := MODULE
     ASSERT(byId(0)[1].reject_reason = 'MISSING_CUSTOMER_ID',
            'A non-numeric customer id should be rejected', FAIL),
 
-    // TODO(exercise 4): country codes arrive in mixed case from the feed.
-    // Uncomment this assertion, watch it fail, then fix the source.
-    // ASSERT(byId(2002)[1].is_valid,
-    //        'A lower-case supported country should be accepted', FAIL),
+    // Country codes arrive in mixed case from the feed.
+    ASSERT(byId(2002)[1].is_valid,
+           'A lower-case supported country should be accepted', FAIL),
+    ASSERT(byId(2002)[1].country = 'US',
+           'Country should be stored upper-cased', FAIL),
 
     OUTPUT('Test_CleanCustomers: PASS')
   );

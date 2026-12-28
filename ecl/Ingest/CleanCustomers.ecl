@@ -25,7 +25,8 @@ EXPORT CleanCustomers(DATASET(Layouts.CustomerRaw) inRaw) := FUNCTION
     signup     := Utils.NormalizeDate(L.signup_date);
     age        := Utils.AgeAt(dob, Constants.AsOfDate);
     emailOK    := Utils.IsValidEmail(L.email);
-    countryOK  := L.country IN Constants.SupportedCountries;
+    country    := STD.Str.ToUpperCase(STD.Str.Trim(L.country, ALL));
+    countryOK  := country IN Constants.SupportedCountries;
 
     reason := MAP(
       cid = 0                          => 'MISSING_CUSTOMER_ID',
@@ -49,7 +50,7 @@ EXPORT CleanCustomers(DATASET(Layouts.CustomerRaw) inRaw) := FUNCTION
     SELF.city          := STD.Str.ToUpperCase(STD.Str.Trim(L.city, LEFT, RIGHT));
     SELF.state         := STD.Str.ToUpperCase(STD.Str.Trim(L.state, ALL));
     SELF.zip           := STD.Str.Trim(L.zip, ALL);
-    SELF.country       := STD.Str.ToUpperCase(STD.Str.Trim(L.country, ALL));
+    SELF.country       := country;
     SELF.signup_date   := signup;
     SELF.is_valid      := reason = '';
     SELF.reject_reason := reason;
